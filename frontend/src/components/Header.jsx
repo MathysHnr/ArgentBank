@@ -16,10 +16,15 @@ function Header() {
   const isAuthenticated = useSelector(selectIsAuthenticated)
   const profile = useSelector(selectProfile)
 
-  /** Déconnecte l'utilisateur puis le ramène sur la page d'accueil. */
+  /**
+   * Déconnecte l'utilisateur et le ramène sur la page d'accueil.
+   * La purge du token est différée d'une macrotâche : la navigation
+   * vers / doit démonter la route protégée d'abord, sans quoi celle-ci
+   * redirigerait vers /login en voyant le token disparaître.
+   */
   function handleSignOut() {
-    dispatch(logout())
     navigate('/')
+    setTimeout(() => dispatch(logout()), 0)
   }
 
   return (
