@@ -23,11 +23,21 @@ export async function request(endpoint, { method = 'GET', data, token } = {}) {
     headers.Authorization = `Bearer ${token}`
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    method,
-    headers,
-    body: data !== undefined ? JSON.stringify(data) : undefined,
-  })
+  let response
+
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method,
+      headers,
+      body: data !== undefined ? JSON.stringify(data) : undefined,
+    })
+  } catch {
+    // Erreur réseau : l'API n'est pas démarrée ou est injoignable.
+    throw new Error(
+      `The Argent Bank server is unreachable (${API_BASE_URL}). ` +
+        'Please make sure the API is running, then try again.',
+    )
+  }
 
   const payload = await response.json().catch(() => null)
 
