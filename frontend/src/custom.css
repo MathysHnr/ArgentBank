@@ -1,0 +1,121 @@
+/* Styles complémentaires au CSS statique fourni (designs/css/main.css). */
+
+/* Le bouton « Sign Out » du header reprend l'apparence des liens de navigation. */
+.main-nav-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.main-nav-button:hover {
+  text-decoration: underline;
+}
+
+/* Bouton « Sign In » de la page de connexion (le design fournissait un lien). */
+button.sign-in-button {
+  border: none;
+  cursor: pointer;
+}
+
+button.sign-in-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Message d'erreur du formulaire de connexion. */
+.sign-in-error {
+  margin-top: 1rem;
+  padding: 0.5rem;
+  color: #b30000;
+  background-color: #ffe6e6;
+  border: 1px solid #b30000;
+  border-radius: 2px;
+  font-size: 0.9rem;
+}
+
+/* Formulaire d'édition du nom sur la page de profil. */
+.edit-name-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.edit-name-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.edit-name-inputs input {
+  padding: 8px 10px;
+  font-size: 1rem;
+  border: 1px solid #2e2e2e;
+  border-radius: 2px;
+  width: 200px;
+}
+
+.edit-name-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+.edit-name-buttons button {
+  width: 100px;
+  padding: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #fff;
+  background-color: #00bc77;
+  border: 2px solid #00bc77;
+  cursor: pointer;
+}
+
+.edit-name-buttons button.edit-name-cancel {
+  color: #00bc77;
+  background-color: transparent;
+}
+
+.edit-name-error {
+  color: #ffb3b3;
+  font-size: 0.9rem;
+}
+
+/* Page 404. */
+.not-found {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1rem;
+}
+
+.not-found-code {
+  font-size: 5rem;
+  font-weight: bold;
+  color: #00bc77;
+  margin: 0;
+}
+
+.not-found a {
+  color: #00bc77;
+}
+
+/* Le contenu principal occupe toute la hauteur disponible. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+#root > main,
+#root > .main {
+  flex: 1;
+}
