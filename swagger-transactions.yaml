@@ -1,0 +1,324 @@
+swagger: '2.0'
+info:
+  title: Bank Argent API documentation - Transactions
+  description: >-
+    Proposed API model for phase 2 (Transactions). It allows a logged-in user
+    to view the transactions of his accounts for the current month, to see the
+    details of a single transaction, and to add, update or remove the
+    information attached to a transaction (category and notes).
+  version: '1.0.0'
+  termsOfService: 'http://swagger.io/terms/'
+host: localhost:3001
+basePath: /api/v1
+schemes:
+  - http
+securityDefinitions:
+  Bearer:
+    type: apiKey
+    name: Authorization
+    in: header
+    description: 'JWT obtained from /user/login. Format: Bearer {token}'
+paths:
+  /accounts:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Transactions Module
+      summary: User accounts
+      description: Returns all the bank accounts of the logged-in user.
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Accounts retrieved successfully
+          schema:
+            $ref: '#/definitions/AccountsResponse'
+        '401':
+          description: Unauthorized - missing, invalid or expired token
+        '500':
+          description: Internal Server Error
+  /accounts/{accountId}/transactions:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Transactions Module
+      summary: Account transactions
+      description: >-
+        Returns the transactions of one account, sorted by descending date.
+        Without the month parameter, the transactions of the current month are
+        returned.
+      parameters:
+        - in: path
+          name: accountId
+          type: string
+          required: true
+          description: ID of the account
+        - in: query
+          name: month
+          type: string
+          pattern: '^\d{4}-\d{2}$'
+          required: false
+          description: 'Month to filter on, ISO format YYYY-MM (optional, default: current month)'
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Transactions retrieved successfully
+          schema:
+            $ref: '#/definitions/TransactionsResponse'
+        '400':
+          description: Invalid Fields - malformed month parameter
+        '401':
+          description: Unauthorized - missing, invalid or expired token
+        '403':
+          description: Forbidden - the account does not belong to the logged-in user
+        '404':
+          description: Account not found
+        '500':
+          description: Internal Server Error
+  /accounts/{accountId}/transactions/{transactionId}:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Transactions Module
+      summary: Transaction details
+      description: Returns all the details of a single transaction.
+      parameters:
+        - in: path
+          name: accountId
+          type: string
+          required: true
+          description: ID of the account
+        - in: path
+          name: transactionId
+          type: string
+          required: true
+          description: ID of the transaction
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Transaction retrieved successfully
+          schema:
+            $ref: '#/definitions/TransactionResponse'
+        '401':
+          description: Unauthorized - missing, invalid or expired token
+        '403':
+          description: Forbidden - the account does not belong to the logged-in user
+        '404':
+          description: Account or transaction not found
+        '500':
+          description: Internal Server Error
+    patch:
+      security:
+        - Bearer: []
+      tags:
+        - Transactions Module
+      summary: Update transaction information
+      description: >-
+        Adds, updates or removes the user-editable information of a
+        transaction (category and notes). Only the fields present in the body
+        are modified; sending null (or an empty string) for a field removes
+        that information. The banking data itself (date, description, amount,
+        balance, type) is read-only.
+      parameters:
+        - in: path
+          name: accountId
+          type: string
+          required: true
+          description: ID of the account
+        - in: path
+          name: transactionId
+          type: string
+          required: true
+          description: ID of the transaction
+        - in: body
+          name: body
+          description: Transaction information to add, update or remove
+          required: true
+          schema:
+            $ref: '#/definitions/TransactionUpdate'
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Transaction information updated successfully
+          schema:
+            $ref: '#/definitions/TransactionResponse'
+        '400':
+          description: Invalid Fields - unknown category or malformed body
+        '401':
+          description: Unauthorized - missing, invalid or expired token
+        '403':
+          description: Forbidden - the account does not belong to the logged-in user
+        '404':
+          description: Account or transaction not found
+        '500':
+          description: Internal Server Error
+  /transactions/categories:
+    get:
+      security:
+        - Bearer: []
+      tags:
+        - Transactions Module
+      summary: Transaction categories
+      description: >-
+        Returns the list of the available transaction categories, used to
+        populate the category select dropdown.
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: Categories retrieved successfully
+          schema:
+            $ref: '#/definitions/CategoriesResponse'
+        '401':
+          description: Unauthorized - missing, invalid or expired token
+        '500':
+          description: Internal Server Error
+definitions:
+  Account:
+    type: object
+    properties:
+      id:
+        type: string
+        description: unique ID of the account
+        example: '5f8f8f8f8f8f8f8f8f8f8f8f'
+      title:
+        type: string
+        description: label of the account
+        example: Argent Bank Checking (x8349)
+      amount:
+        type: number
+        description: current balance of the account
+        example: 2082.79
+      currency:
+        type: string
+        description: currency of the account
+        example: USD
+      description:
+        type: string
+        description: label of the displayed balance
+        example: Available Balance
+  Transaction:
+    type: object
+    properties:
+      id:
+        type: string
+        description: unique ID of the transaction
+        example: '6f9f9f9f9f9f9f9f9f9f9f9f'
+      accountId:
+        type: string
+        description: ID of the account the transaction belongs to
+      date:
+        type: string
+        format: date-time
+        description: date of the transaction
+        example: '2020-06-20T00:00:00.000Z'
+      description:
+        type: string
+        description: label of the transaction
+        example: Golden Sun Bakery
+      amount:
+        type: number
+        description: amount of the transaction
+        example: 5
+      balance:
+        type: number
+        description: account balance after this transaction
+        example: 2082.79
+      type:
+        type: string
+        description: type of the transaction (read-only)
+        example: Electronic
+      category:
+        type: string
+        description: category chosen by the user (null if not set)
+        example: Food
+      notes:
+        type: string
+        description: free notes added by the user (null if not set)
+        example: Birthday cake
+  TransactionUpdate:
+    type: object
+    description: >-
+      Editable fields of a transaction. Omitted fields are left untouched;
+      null removes the information.
+    properties:
+      category:
+        type: string
+        description: new category of the transaction (null to remove it)
+        example: Food
+      notes:
+        type: string
+        description: new notes of the transaction (null to remove them)
+        example: Birthday cake
+  AccountsResponse:
+    type: object
+    properties:
+      status:
+        type: integer
+        example: 200
+      message:
+        type: string
+        example: Accounts retrieved successfully
+      body:
+        type: array
+        items:
+          $ref: '#/definitions/Account'
+  TransactionsResponse:
+    type: object
+    properties:
+      status:
+        type: integer
+        example: 200
+      message:
+        type: string
+        example: Transactions retrieved successfully
+      body:
+        type: object
+        properties:
+          accountId:
+            type: string
+            description: ID of the account
+          month:
+            type: string
+            description: month of the returned transactions (YYYY-MM)
+            example: '2020-06'
+          transactions:
+            type: array
+            items:
+              $ref: '#/definitions/Transaction'
+  TransactionResponse:
+    type: object
+    properties:
+      status:
+        type: integer
+        example: 200
+      message:
+        type: string
+        example: Transaction retrieved successfully
+      body:
+        $ref: '#/definitions/Transaction'
+  CategoriesResponse:
+    type: object
+    properties:
+      status:
+        type: integer
+        example: 200
+      message:
+        type: string
+        example: Categories retrieved successfully
+      body:
+        type: array
+        items:
+          type: string
+        example:
+          - Food
+          - Transport
+          - Housing
+          - Leisure
+          - Health
